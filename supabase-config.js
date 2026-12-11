@@ -2,5 +2,5 @@
 // Project Settings > API
 window.MODUDESK_SUPABASE = {
   url: "https://bnkdbnyauwwzktxtduog.supabase.co",
-  anonKey: ""
+  anonKey: "sb_publishable_iefW4ZYt80ZYElrfd6USjg_ru75aih0"
 };
