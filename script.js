@@ -331,21 +331,39 @@ function initAuth() {
           return;
         }
 
-        const { error } = await client.auth.signUp({
-          email,
-          password,
-          options: { data: { name } }
-        });
-
-        if (error) {
-          message.textContent = error.message;
-          message.classList.add("error");
-          return;
-        }
-
+        const submitButton = event.currentTarget.querySelector('button[type="submit"]');
+        submitButton.disabled = true;
         message.classList.remove("error");
-        message.textContent = "Account created. Check your email if confirmation is required.";
-        renderAccount();
+
+        try {
+          const { data: result, error } = await client.auth.signUp({
+            email,
+            password,
+            options: { data: { name } }
+          });
+
+          if (error) {
+            message.textContent = error.message;
+            message.classList.add("error");
+            return;
+          }
+
+          if (result.session) {
+            message.textContent = "Account created. You are now signed in.";
+            await loadCartFromSupabase();
+            await renderAccount();
+            dialog.close();
+            return;
+          }
+
+          message.textContent = "Account created. Check your email to confirm your account, then log in.";
+        } catch (error) {
+          message.textContent = "Unable to create your account. Please try again.";
+          message.classList.add("error");
+          console.error("Supabase sign-up failed:", error);
+        } finally {
+          submitButton.disabled = false;
+        }
       });
 
       content.querySelector("#login-form").addEventListener("submit", async event => {
